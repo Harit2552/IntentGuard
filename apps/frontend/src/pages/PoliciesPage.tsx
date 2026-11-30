@@ -3,19 +3,35 @@ import { Icon } from '../components/ui/Icon';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { mockPolicyService } from '../services/security';
 
+const RULES_STORAGE_KEY = 'intentguard-policy-rules';
+
 export function PoliciesPage() {
   const [rules, setRules] = useState<Array<{ name: string; limit: string; enabled: boolean }>>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     mockPolicyService.listRules().then((items) => {
-      setRules(items);
-      setLoading(false);
+      try {
+        const stored = window.localStorage.getItem(RULES_STORAGE_KEY);
+        const overrides = stored ? JSON.parse(stored) as Record<string, boolean> : null;
+        setRules(items.map((item) => overrides && typeof overrides[item.name] === 'boolean'
+          ? { ...item, enabled: overrides[item.name] }
+          : item));
+      } catch {
+        setRules(items);
+      } finally {
+        setLoading(false);
+      }
     });
   }, []);
 
   const toggleRule = (name: string) => {
-    setRules((current) => current.map((rule) => rule.name === name ? { ...rule, enabled: !rule.enabled } : rule));
+    setRules((current) => {
+      const next = current.map((rule) => rule.name === name ? { ...rule, enabled: !rule.enabled } : rule);
+      const overrides = Object.fromEntries(next.map((rule) => [rule.name, rule.enabled]));
+      window.localStorage.setItem(RULES_STORAGE_KEY, JSON.stringify(overrides));
+      return next;
+    });
   };
 
   return (

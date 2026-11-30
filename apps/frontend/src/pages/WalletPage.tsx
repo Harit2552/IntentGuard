@@ -6,6 +6,7 @@ import { useWallet } from '../app/providers/WalletProvider';
 export function WalletPage() {
   const { wallet, connecting, connect, disconnect } = useWallet();
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
 
   const copyAddress = async () => {
     if (!wallet.account) return;
@@ -14,17 +15,28 @@ export function WalletPage() {
     window.setTimeout(() => setCopied(false), 1800);
   };
 
+  const connectWallet = async () => {
+    setError('');
+    try {
+      await connect();
+      if (window.ethereum === undefined) setError('MetaMask or another EIP-1193 browser wallet is required.');
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Wallet connection was rejected.');
+    }
+  };
+
   return (
     <div className="wallet-page">
       <section className="wallet-heading">
         <div><p className="muted">Browser wallet</p><h2>Wallet management</h2></div>
         {wallet.status === 'disconnected' ? (
-          <button className="button button-primary" type="button" onClick={connect} disabled={connecting}>
+          <button className="button button-primary" type="button" onClick={connectWallet} disabled={connecting}>
             <Icon name="wallet" />{connecting ? 'Connecting...' : 'Connect wallet'}
           </button>
         ) : (
           <button className="button button-secondary" type="button" onClick={disconnect}>Disconnect</button>
         )}
+        {error && <p className="intent-error" role="alert">{error}</p>}
       </section>
 
       <section className="wallet-grid">
@@ -44,8 +56,8 @@ export function WalletPage() {
 
         <article className="panel network-card">
           <div className="panel-head"><div><p>Active network</p><h3>Network context</h3></div></div>
-          {wallet.status === 'connected' ? (
-            <div className="network-details"><div className="network-icon">◆</div><div><strong>{wallet.chainName}</strong><span>Chain ID {wallet.chainId}</span></div><StatusBadge tone="success">Supported</StatusBadge></div>
+          {wallet.chainId !== null ? (
+            <div className="network-details"><div className="network-icon">◆</div><div><strong>{wallet.chainName}</strong><span>Chain ID {wallet.chainId}</span></div><StatusBadge tone={wallet.status === 'connected' ? 'success' : 'danger'}>{wallet.status === 'connected' ? 'Supported' : 'Unsupported'}</StatusBadge></div>
           ) : (
             <div className="network-details muted-network"><div className="network-icon">—</div><div><strong>Not connected</strong><span>Network unknown</span></div></div>
           )}

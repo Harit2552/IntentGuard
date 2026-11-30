@@ -4,7 +4,7 @@ import { mockPolicyService, mockSimulationService, mockRiskService } from '../se
 
 describe('mock security services', () => {
   it('keeps AI output as an unvalidated draft', async () => {
-    const result = await mockIntentService.generate('Send 0.05 ETH to 0x1234');
+    const result = await mockIntentService.generate('Send 0.05 ETH to 0x71C7656EC7ab88b098defB751B7401B5f6d8976F');
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.intent.amount).toBe('0.05');

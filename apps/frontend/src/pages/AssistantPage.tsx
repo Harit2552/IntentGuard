@@ -31,6 +31,7 @@ export function AssistantPage() {
       return;
     }
     setIntent(result.intent);
+    window.sessionStorage.setItem('intentguard-draft', JSON.stringify(result.intent));
     setMessages((current) => [...current, { role: 'assistant', text: result.message }]);
   };
 
@@ -56,7 +57,7 @@ export function AssistantPage() {
           </div>
           <div className="suggestions" aria-label="Suggested prompts">
             {[
-              'Send 0.05 ETH to 0x1234... and keep it below my daily limit',
+              'Send 0.05 ETH to 0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
               'Transfer 0.01 ETH to 0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
             ].map((suggestion) => <button type="button" key={suggestion} onClick={() => fillSuggestion(suggestion)}>{suggestion}</button>)}
           </div>

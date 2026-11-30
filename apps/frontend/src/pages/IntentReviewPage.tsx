@@ -4,12 +4,22 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { useWallet } from '../app/providers/WalletProvider';
 import { useState } from 'react';
 import { mockPolicyService, type PolicyEvaluation } from '../services/security';
+import type { StructuredIntent } from '../services/intent';
 
 export function IntentReviewPage() {
   const { intentId } = useParams();
   const { wallet } = useWallet();
   const [evaluation, setEvaluation] = useState<PolicyEvaluation | null>(null);
   const [evaluating, setEvaluating] = useState(false);
+  const [intent] = useState<StructuredIntent | null>(() => {
+    try {
+      const stored = window.sessionStorage.getItem('intentguard-draft');
+      const draft = stored ? JSON.parse(stored) as StructuredIntent : null;
+      return draft?.id === intentId ? draft : null;
+    } catch {
+      return null;
+    }
+  });
 
   const evaluate = async () => {
     if (!intentId || evaluating) return;
@@ -27,13 +37,13 @@ export function IntentReviewPage() {
       <div className="intent-review-grid">
         <section className="panel review-main">
           <div className="panel-head"><div><p>Transaction details</p><h3>ETH transfer</h3></div><span className="mono intent-id">{intentId}</span></div>
-          <dl className="intent-details large">
+          {intent ? <dl className="intent-details large">
             <div><dt>Operation</dt><dd>Native asset transfer</dd></div>
-            <div><dt>Amount</dt><dd>0.05 ETH</dd></div>
-            <div><dt>Recipient</dt><dd className="mono">0x1234 (illustrative draft)</dd></div>
-            <div><dt>Network</dt><dd>Ethereum Mainnet</dd></div>
+            <div><dt>Amount</dt><dd>{intent.amount} {intent.asset}</dd></div>
+            <div><dt>Recipient</dt><dd className="mono">{intent.recipient}</dd></div>
+            <div><dt>Network</dt><dd>{intent.network}</dd></div>
             <div><dt>Wallet account</dt><dd className="mono">{wallet.account ?? 'Not connected'}</dd></div>
-          </dl>
+          </dl> : <div className="data-state" role="alert"><h3>Draft unavailable</h3><p>Return to the assistant and generate a new intent.</p></div>}
         </section>
         <aside className="panel review-status">
           <div className="panel-head"><div><p>Next checks</p><h3>Validation status</h3></div></div>

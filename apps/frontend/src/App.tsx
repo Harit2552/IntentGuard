@@ -1,4 +1,4 @@
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { ThemeProvider } from './app/providers/ThemeProvider';
 import { AuthProvider, useAuth } from './app/providers/AuthProvider';
 import { WalletProvider } from './app/providers/WalletProvider';
@@ -10,7 +10,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { WalletPage } from './pages/WalletPage';
 import { AssistantPage } from './pages/AssistantPage';
 import { IntentReviewPage } from './pages/IntentReviewPage';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { PoliciesPage } from './pages/PoliciesPage';
 import { SimulationPage } from './pages/SimulationPage';
 import { RiskPage } from './pages/RiskPage';
@@ -53,11 +53,11 @@ function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           )}
           <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@company.com" /></label>
           <label>Password<input name="password" type="password" autoComplete={isLogin ? 'current-password' : 'new-password'} placeholder="Enter your password" /></label>
-          {isLogin && <div className="form-row"><label className="checkbox-label"><input type="checkbox" /> Remember this device</label><a href="/forgot-password">Forgot password?</a></div>}
+          {isLogin && <div className="form-row"><label className="checkbox-label"><input type="checkbox" /> Remember this device</label><NavLink to="/forgot-password">Forgot password?</NavLink></div>}
           {error && <p className="intent-error" role="alert">{error}</p>}
           <button className="button button-primary button-full" type="submit" disabled={pending}>{pending ? 'Please wait...' : isLogin ? 'Sign in' : 'Create account'}</button>
         </form>
-        <p className="auth-switch">{isLogin ? 'New to IntentGuard?' : 'Already have an account?'} <a href={isLogin ? '/register' : '/login'}>{isLogin ? 'Create an account' : 'Sign in'}</a></p>
+        <p className="auth-switch">{isLogin ? 'New to IntentGuard?' : 'Already have an account?'} <NavLink to={isLogin ? '/register' : '/login'}>{isLogin ? 'Create an account' : 'Sign in'}</NavLink></p>
       </div>
     </section>
   );
@@ -92,7 +92,7 @@ function ForgotPasswordPage() {
           {message && <p className="auth-success" role="status">{message}</p>}
           <button className="button button-primary button-full" type="submit" disabled={pending}>{pending ? 'Please wait...' : 'Send recovery link'}</button>
         </form>
-        <p className="auth-switch"><a href="/login">Back to sign in</a></p>
+        <p className="auth-switch"><NavLink to="/login">Back to sign in</NavLink></p>
       </div>
     </section>
   );
@@ -101,9 +101,14 @@ function ForgotPasswordPage() {
 function NotFound() {
   return (
     <section className="not-found">
-      <p>404</p><h1>Page not found</h1><a className="button button-primary" href="/">Return home</a>
+      <p>404</p><h1>Page not found</h1><NavLink className="button button-primary" to="/">Return home</NavLink>
     </section>
   );
+}
+
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return user ? <>{children}</> : <Navigate to="/login" replace />;
 }
 
 export default function App() {
@@ -118,7 +123,7 @@ export default function App() {
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
-        <Route path="/app" element={<AppLayout />}>
+        <Route path="/app" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<DashboardPage />} />
           <Route path="wallets" element={<WalletPage />} />
           <Route path="assistant" element={<AssistantPage />} />

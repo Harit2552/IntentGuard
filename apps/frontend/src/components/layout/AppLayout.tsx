@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../ui/Icon';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { useWallet } from '../../app/providers/WalletProvider';
@@ -39,6 +39,7 @@ const titles: Record<string, string> = {
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { wallet } = useWallet();
   const { user } = useAuth();
   const title = Object.entries(titles).find(([path]) => location.pathname === path)?.[1] ?? 'IntentGuard';
@@ -104,7 +105,7 @@ export function AppLayout() {
               <span className={`status-dot ${wallet.status === 'connected' ? '' : 'disconnected-dot'}`} />
               {wallet.status === 'connected' ? wallet.chainName : 'Wallet'} <small>{wallet.status === 'connected' ? wallet.account?.slice(0, 6) : 'Not connected'}</small>
             </NavLink>
-            <button className="icon-button" type="button" aria-label="Notifications" title="Notifications"><Icon name="bell" /></button>
+            <button className="icon-button" type="button" aria-label="Open security monitoring" title="Security monitoring" onClick={() => navigate('/app/security')}><Icon name="bell" /></button>
             <ThemeSwitcher />
           </div>
         </header>

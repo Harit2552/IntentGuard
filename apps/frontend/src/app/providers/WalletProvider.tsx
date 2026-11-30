@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { mockWalletService, type WalletContext, type WalletService } from '../../services/wallet';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { browserWalletService, type WalletContext, type WalletService } from '../../services/wallet';
 
 type WalletContextValue = {
   wallet: WalletContext;
@@ -19,18 +19,46 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     chainName: null,
   });
   const [connecting, setConnecting] = useState(false);
+  const service: WalletService = browserWalletService;
+
+  useEffect(() => {
+    const provider = window.ethereum;
+    if (!provider) return;
+
+    let active = true;
+    browserWalletService.getContext().then((context) => {
+      if (active) setWallet(context);
+    });
+
+    const onAccountsChanged = () => {
+      if (active) browserWalletService.getContext().then(setWallet);
+    };
+    const onChainChanged = () => {
+      if (active) browserWalletService.getContext().then(setWallet);
+    };
+
+    provider.on?.('accountsChanged', onAccountsChanged);
+    provider.on?.('chainChanged', onChainChanged);
+    return () => {
+      active = false;
+      provider.removeListener?.('accountsChanged', onAccountsChanged);
+      provider.removeListener?.('chainChanged', onChainChanged);
+    };
+  }, []);
 
   const connect = async () => {
     setConnecting(true);
-    const result = await mockWalletService.connect();
-    setWallet(result);
-    setConnecting(false);
+    try {
+      setWallet(await service.connect());
+    } finally {
+      setConnecting(false);
+    }
   };
 
-  const disconnect = async () => setWallet(await mockWalletService.disconnect());
+  const disconnect = async () => setWallet(await service.disconnect());
 
   return (
-    <WalletContextState.Provider value={{ wallet, connecting, service: mockWalletService, connect, disconnect }}>
+    <WalletContextState.Provider value={{ wallet, connecting, service, connect, disconnect }}>
       {children}
     </WalletContextState.Provider>
   );

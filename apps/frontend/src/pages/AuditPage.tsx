@@ -6,11 +6,13 @@ import { sampleActivity, type ActivityStatus } from '../services/activity';
 export function AuditPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<'All' | ActivityStatus>('All');
+  const [date, setDate] = useState('');
   const [selected, setSelected] = useState(sampleActivity[0].id);
   const filtered = useMemo(() => sampleActivity.filter((item) =>
     (status === 'All' || item.status === status) &&
-    `${item.id} ${item.operation} ${item.network} ${item.amount}`.toLowerCase().includes(search.toLowerCase())
-  ), [search, status]);
+    `${item.id} ${item.operation} ${item.network} ${item.amount}`.toLowerCase().includes(search.toLowerCase()) &&
+    (!date || item.date.slice(0, 10) === date)
+  ), [search, status, date]);
   const record = filtered.find((item) => item.id === selected) ?? filtered[0];
 
   return (
@@ -19,7 +21,7 @@ export function AuditPage() {
       <section className="audit-tools">
         <label><span>Search</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search transaction, network, or amount" /></label>
         <label><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value as 'All' | ActivityStatus)}><option>All</option><option>Confirmed</option><option>Pending</option><option>Blocked</option><option>Reverted</option></select></label>
-        <label><span>Date</span><input type="date" defaultValue="2026-11-26" /></label>
+        <label><span>Date</span><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
       </section>
       <div className="audit-layout">
         <section className="panel audit-list">

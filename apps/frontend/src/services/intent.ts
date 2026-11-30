@@ -21,9 +21,12 @@ export const mockIntentService: IntentService = {
   async generate(prompt) {
     await new Promise((resolve) => window.setTimeout(resolve, 900));
     const transferMatch = prompt.match(/([0-9]+(?:\.[0-9]+)?)\s*ETH/i);
-    const addressMatch = prompt.match(/0x[a-fA-F0-9]{4,}/);
+    const addressMatch = prompt.match(/0x[a-fA-F0-9]{40}\b/i);
     if (!transferMatch || !prompt.toLowerCase().includes('transfer') && !prompt.toLowerCase().includes('send')) {
       return { ok: false, error: 'This mock assistant could not identify a supported ETH transfer instruction.' };
+    }
+    if (!addressMatch) {
+      return { ok: false, error: 'A complete 0x-prefixed Ethereum recipient address is required.' };
     }
     return {
       ok: true,
@@ -32,7 +35,7 @@ export const mockIntentService: IntentService = {
         operation: 'transfer',
         asset: 'ETH',
         amount: transferMatch[1],
-        recipient: addressMatch?.[0] ?? '0x1234...recipient',
+        recipient: addressMatch[0],
         network: 'Ethereum Mainnet',
         limit: prompt.toLowerCase().includes('daily') ? 'Daily limit applied' : 'No explicit limit provided',
         draftVersion: 1,

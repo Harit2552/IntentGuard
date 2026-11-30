@@ -11,8 +11,8 @@ export function PublicLayout() {
           <span>IntentGuard</span>
         </NavLink>
         <nav className="public-nav" aria-label="Public navigation">
-          <a href="/#security">Security</a>
-          <a href="/#workflow">How it works</a>
+          <NavLink to="/#security">Security</NavLink>
+          <NavLink to="/#workflow">How it works</NavLink>
           <NavLink to="/login" className="text-link">Sign in</NavLink>
           <ThemeSwitcher />
           <NavLink to="/register" className="button button-primary button-small">Get started</NavLink>

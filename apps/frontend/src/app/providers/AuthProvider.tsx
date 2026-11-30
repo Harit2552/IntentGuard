@@ -9,26 +9,36 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>({
-    id: 'mock-user-1',
-    displayName: 'Alex Harper',
-    email: 'alex.harper@example.com',
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    try {
+      const stored = window.sessionStorage.getItem('intentguard-auth');
+      return stored ? JSON.parse(stored) as AuthUser : null;
+    } catch {
+      return null;
+    }
   });
 
   const service: AuthService = {
     login: async (email, password) => {
       const result = await mockAuthService.login(email, password);
-      if (result.ok) setUser(result.user);
+      if (result.ok) {
+        setUser(result.user);
+        window.sessionStorage.setItem('intentguard-auth', JSON.stringify(result.user));
+      }
       return result;
     },
     register: async (name, email, password) => {
       const result = await mockAuthService.register(name, email, password);
-      if (result.ok) setUser(result.user);
+      if (result.ok) {
+        setUser(result.user);
+        window.sessionStorage.setItem('intentguard-auth', JSON.stringify(result.user));
+      }
       return result;
     },
     recover: mockAuthService.recover,
     logout: async () => {
       await mockAuthService.logout();
+      window.sessionStorage.removeItem('intentguard-auth');
       setUser(null);
     },
   };
